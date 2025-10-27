@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yangın Müdahale Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1810 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 69, 0, 0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #ff4500;
+            text-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff4500;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            color: #ffa07a;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .game-area {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 69, 0, 0.3);
+            min-height: 400px;
+        }
+
+        .scenario {
+            margin-bottom: 30px;
+        }
+
+        .scenario h2 {
+            color: #ff6347;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .scenario-description {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            color: #e0e0e0;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #ff4500 0%, #ff6347 100%);
+            border: none;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(255, 69, 0, 0.3);
+        }
+
+        .choice-btn:hover {
+            transform: translateX(10px);
+            box-shadow: 0 6px 20px rgba(255, 69, 0, 0.5);
+        }
+
+        .choice-btn:active {
+            transform: translateX(5px);
+        }
+
+        .result {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #ff4500;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .positive {
+            border-left-color: #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .negative {
+            border-left-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 0;
+            transition: all 0.3s;
+        }
+
+        .continue-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-over h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #ff4500;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ff4500 0%, #ff6347 100%);
+            border: none;
+            padding: 20px 50px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 69, 0, 0.5);
+        }
+
+        .alert {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #ffd700;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚒 YANGIN MÜDAHALESİ 🚒</h1>
+            <p>Her karar hayat kurtarabilir ya da kayıplar yaşatabilir</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>👨‍🚒 Ekip Sağlığı</h3>
+                <div class="stat-value" id="team-health">100</div>
+            </div>
+            <div class="stat-card">
+                <h3>💧 Su Rezervi</h3>
+                <div class="stat-value" id="water">100%</div>
+            </div>
+            <div class="stat-card">
+                <h3>👥 Kurtarılanlar</h3>
+                <div class="stat-value" id="rescued">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>📊 Görev</h3>
+                <div class="stat-value" id="mission">1/5</div>
+            </div>
+        </div>
+
+        <div class="game-area" id="game-area">
+            <!-- Oyun içeriği buraya gelecek -->
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            teamHealth: 100,
+            water: 100,
+            rescued: 0,
+            currentMission: 0,
+            gameOver: false
+        };
+
+        const missions = [
+            {
+                title: "Çağrı: 5 Katlı Apartman Yangını",
+                description: "112'den çağrı alıyorsunuz. 5 katlı bir apartmanın 3. katından yangın çıkmış. Komşular üst katlarda insanların mahsur kaldığını bildiriyor. Dumanlar yoğun ve rüzgar var.",
+                alert: "⚠️ İlk bilgiler: 3. katta yaşlı bir çift, 4. katta 2 çocuklu bir aile var!",
+                choices: [
+                    {
+                        text: "🚨 Tüm ekip hemen binaya giriş yapsın, zaman kaybetmeyelim!",
+                        result: "Hızlı karar verdiniz ama durum değerlendirmesi yapmadan girdiniz. 3. katta yaşlı çifti kurtardınız ancak dumanların yoğunluğunu hafife aldığınız için 2 itfaiyeci bayılma noktasına geldi.",
+                        effects: { teamHealth: -15, rescued: 2, water: -20 },
+                        type: "negative"
+                    },
+                    {
+                        text: "🔍 Önce dışarıdan durum değerlendirmesi yap, yangının nereden başladığını anla",
+                        result: "İyi bir karar! Yangının mutfaktan elektrik kontağından kaynaklandığını tespit ettiniz. Ana elektriği kestiniz ve en güvenli giriş noktasını belirlediniz. Ekip sağlıklı bir şekilde 3. kata ulaştı.",
+                        effects: { teamHealth: 0, rescued: 2, water: -15 },
+                        type: "positive"
+                    },
+                    {
+                        text: "🪜 Merdivenle üst katlardan başlayalım, oradakiler daha riskli durumda",
+                        result: "Risk aldınız. Merdiven açılırken zaman kaybettiniz. Bu sırada 3. kattaki yaşlı çift duman zehirlenmesi geçirdi. Ancak 4. kattaki aileyi başarıyla kurtardınız.",
+                        effects: { teamHealth: -10, rescued: 3, water: -25 },
+                        type: "negative"
+                    }
+                ]
+            },
+            {
+                title: "İçeride Mahsur Kalanlar",
+                description: "Binaya girdiniz. 4. katta 2 çocuklu aile kapıyı kilitli olduğunu ve anahtarı bulamadıklarını söylüyor. Dumanlar giderek yoğunlaşıyor. Aşağıdan yangın büyüyor.",
+                alert: "⚠️ Çocuklar ağlıyor, anne panik halinde. Koridorda sıcaklık artıyor!",
+                choices: [
+                    {
+                        text: "🪓 Kapıyı kıralım, hemen içeri girelim!",
+                        result: "Kapıyı kırdınız ama içeri ani hava girişi yangını körükledi. Alevler aniden büyüdü. Yine de aileyi çıkardınız ama 1 ekip üyesi yanık aldı ve su rezerviniz hızla tükendi.",
+                        effects: { teamHealth: -20, rescued: 4, water: -30 },
+                        type: "negative"
+                    },
+                    {
+                        text: "🔥 Önce koridordaki yangını kontrol altına al, sonra kurtarma yap",
+                        result: "Mükemmel strateji! Önce koridordaki alevleri söndürdünüz. Sonra güvenli bir şekilde kapıyı açıp aileyi kurtardınız. Kimse yaralanmadı.",
+                        effects: { teamHealth: 0, rescued: 4, water: -20 },
+                        type: "positive"
+                    },
+                    {
+                        text: "📢 Balkona çıkmalarını söyle, biz dışarıdan merdivenle ulaşalım",
+                        result: "Güvenli bir yaklaşım. Ancak merdivenin konumlanması zaman aldı. Bu sürede çocuklar duman soludu ama hayati tehlike yok. Aileyi kurtardınız.",
+                        effects: { teamHealth: -5, rescued: 4, water: -10 },
+                        type: "positive"
+                    }
+                ]
+            },
+            {
+                title: "Kritik Karar: Gaz Tüpü Tehlikesi",
+                description: "3. kattaki mutfakta bomba gibi bir patlama sesi duydunuz. Komşular burada gaz tüpü olduğunu söylüyor. Yangın bu kata yayılıyor ve tüp her an patlayabilir. Hala 5. katta mahsur kalanlar var.",
+                alert: "🔥 ÇOK TEHLİKELİ! Gaz tüpü her an patlayabilir!",
+                choices: [
+                    {
+                        text: "💨 Hemen binayı boşaltın! Gaz tüpü patlarsa herkes tehlikede!",
+                        result: "Güvenlik öncelikli karar. Ekibi dışarı çıkardınız. 10 dakika sonra gaz tüpü patladı, bir duvar yıkıldı. Ekibinizin canı sağ ama 5. kattaki 1 kişiyi kurtaramadınız.",
+                        effects: { teamHealth: 0, rescued: 0, water: 0 },
+                        type: "negative"
+                    },
+                    {
+                        text: "❄️ Gaz tüpünü soğutmak için su sıkacağım, siz üst kata devam edin!",
+                        result: "Cesur ve teknik bir karar! Tüpü soğutmayı başardınız ve patlamayı engellediniz. Diğer ekip üyeleri 5. kattan 1 kişiyi daha kurtardı. Ancak çok riskli bir durumdu.",
+                        effects: { teamHealth: -10, rescued: 1, water: -35 },
+                        type: "positive"
+                    },
+                    {
+                        text: "⚡ 2 kişi tüpe müdahale etsin, diğerleri 5. kata çıksın, hızlı hareket!",
+                        result: "Riskli bir plan. Tüpe müdahale eden ekip başarılı oldu ama üst katta dumanlar çok yoğundu. 5. kattaki kişiyi kurtardınız ama 2 itfaiyeci yoğun duman soludu.",
+                        effects: { teamHealth: -25, rescued: 1, water: -40 },
+                        type: "negative"
+                    }
+                ]
+            },
+            {
+                title: "Su Rezervi Kritik Seviyede",
+                description: "Su tankerinizdeki su %20'nin altına düştü. Yangın hala tamamen söndürülmedi. Zemin kat ve 2. katta alevler var. Takviye ekip 10 dakika sonra gelecek.",
+                alert: "💧 SU UYARISI: Rezerv kritik seviyede!",
+                choices: [
+                    {
+                        text: "🌊 Kalan suyu yangının merkezine boşalt, hepsini bitir!",
+                        result: "Agresif müdahale! Yangını büyük oranda söndürdünüz ama suyu tamamen tükettiniz. Takviye gelene kadar küçük alevlerle mücadele edemedininiz. Yangın tekrar büyüdü.",
+                        effects: { teamHealth: -15, rescued: 0, water: -20 },
+                        type: "negative"
+                    },
+                    {
+                        text: "⏱️ Stratejik noktlara müdahale et, takviye gelene kadar suyu koru",
+                        result: "Akıllı bir strateji! Yangının yayılmasını engelleyen kritik noktalara müdahale ettiniz. Takviye ekip geldiğinde kontrollü bir yangın vardı. Ekip enerjisi yüksek.",
+                        effects: { teamHealth: 0, rescued: 0, water: -10 },
+                        type: "positive"
+                    },
+                    {
+                        text: "🧯 Suyu koru, kuru kimyasal ve köpüklü söndürücülerle devam et",
+                        result: "Yaratıcı çözüm! Alternatif söndürme yöntemleriyle yangını kontrol altında tuttunuz. Ekip yoruldu ama etkili bir mücadele verdiniz.",
+                        effects: { teamHealth: -10, rescued: 0, water: 0 },
+                        type: "positive"
+                    }
+                ]
+            },
+            {
+                title: "Final: Binanın Stabilitesi Tehlikede",
+                description: "Yangın kontrol altına alınıyor ama binada çatlamalar görülüyor. Mühendis binanın çökme riski olduğunu söylüyor. İçeride hala 2 itfaiyeci son kontrolleri yapıyor.",
+                alert: "⚠️ KRİTİK: Bina çökebilir! İçeride ekip var!",
+                choices: [
+                    {
+                        text: "📣 HEMEN DIŞARI! Bina yıkılabilir, herkes çıksın!",
+                        result: "Güvenlik öncelikli karar. Tüm ekibi zamanında dışarı çıkardınız. 2 dakika sonra binanın bir bölümü çöktü. Can kaybı yok, ekip sağlıklı!",
+                        effects: { teamHealth: 0, rescued: 0, water: 0 },
+                        type: "positive"
+                    },
+                    {
+                        text: "⏰ 5 dakika veriyorum, hızlı son kontrol yapın ve çıkın!",
+                        result: "Riskli ama kontrollü karar. Ekip son kontrolleri tamamladı ve binadan çıktı. Tam çıkarlarken küçük bir göçük oldu, 1 ekip üyesi hafif yaralandı.",
+                        effects: { teamHealth: -15, rescued: 0, water: 0 },
+                        type: "negative"
+                    },
+                    {
+                        text: "🏗️ İçerideki arkadaşlara destek ekibi gönder, birlikte hızlı çıkın!",
+                        result: "Ekip dayanışması! Destek ekip içeriye girdi, birlikte hızlıca son kontrolleri yaptılar ve güvenli şekilde çıktılar. Kimse yaralanmadı.",
+                        effects: { teamHealth: 0, rescued: 0, water: 0 },
+                        type: "positive"
+                    }
+                ]
+            }
+        ];
+
+        function updateStats() {
+            document.getElementById('team-health').textContent = gameState.teamHealth;
+            document.getElementById('water').textContent = gameState.water + '%';
+            document.getElementById('rescued').textContent = gameState.rescued;
+            document.getElementById('mission').textContent = `${gameState.currentMission + 1}/5`;
+            
+            // Renk değişimleri
+            const healthEl = document.getElementById('team-health');
+            if (gameState.teamHealth < 30) {
+                healthEl.style.color = '#ff0000';
+            } else if (gameState.teamHealth < 60) {
+                healthEl.style.color = '#ffa500';
+            } else {
+                healthEl.style.color = '#00ff00';
+            }
+        }
+
+        function showMission() {
+            if (gameState.currentMission >= missions.length) {
+                showGameOver(true);
+                return;
+            }
+
+            const mission = missions[gameState.currentMission];
+            const gameArea = document.getElementById('game-area');
+            
+            let html = '<div class="scenario">';
+            html += `<h2>${mission.title}</h2>`;
+            if (mission.alert) {
+                html += `<div class="alert">${mission.alert}</div>`;
+            }
+            html += `<div class="scenario-description">${mission.description}</div>`;
+            html += '<div class="choices">';
+            
+            mission.choices.forEach((choice, index) => {
+                html += `<button class="choice-btn" onclick="makeChoice(${index})">${choice.text}</button>`;
+            });
+            
+            html += '</div></div>';
+            gameArea.innerHTML = html;
+        }
+
+        function makeChoice(choiceIndex) {
+            const mission = missions[gameState.currentMission];
+            const choice = mission.choices[choiceIndex];
+            
+            // Etkileri uygula
+            gameState.teamHealth += choice.effects.teamHealth;
+            gameState.water += choice.effects.water;
+            gameState.rescued += choice.effects.rescued;
+            
+            // Sınırları kontrol et
+            if (gameState.teamHealth < 0) gameState.teamHealth = 0;
+            if (gameState.water < 0) gameState.water = 0;
+            if (gameState.teamHealth > 100) gameState.teamHealth = 100;
+            if (gameState.water > 100) gameState.water = 100;
+            
+            updateStats();
+            showResult(choice);
+            
+            // Oyun bitti mi kontrol et
+            if (gameState.teamHealth <= 0) {
+                setTimeout(() => showGameOver(false), 3000);
+            }
+        }
+
+        function showResult(choice) {
+            const gameArea = document.getElementById('game-area');
+            const resultClass = choice.type === 'positive' ? 'positive' : 'negative';
+            
+            let html = `<div class="result ${resultClass}">`;
+            html += `<h3>📋 Sonuç:</h3>`;
+            html += `<p>${choice.result}</p>`;
+            html += `<div style="margin-top: 15px; font-weight: bold;">`;
+            if (choice.effects.teamHealth !== 0) {
+                const sign = choice.effects.teamHealth > 0 ? '+' : '';
+                html += `<div>👨‍🚒 Ekip Sağlığı: ${sign}${choice.effects.teamHealth}</div>`;
+            }
+            if (choice.effects.water !== 0) {
+                html += `<div>💧 Su: ${choice.effects.water}%</div>`;
+            }
+            if (choice.effects.rescued > 0) {
+                html += `<div>✅ Kurtarılan: +${choice.effects.rescued} kişi</div>`;
+            }
+            html += `</div></div>`;
+            
+            if (gameState.teamHealth > 0 && gameState.currentMission < missions.length - 1) {
+                html += '<button class="continue-btn" onclick="nextMission()">Devam Et ➜</button>';
+            } else if (gameState.teamHealth > 0 && gameState.currentMission === missions.length - 1) {
+                html += '<button class="continue-btn" onclick="nextMission()">Görevi Tamamla ➜</button>';
+            }
+            
+            gameArea.innerHTML = html;
+        }
+
+        function nextMission() {
+            gameState.currentMission++;
+            updateStats();
+            showMission();
+        }
+
+        function showGameOver(success) {
+            const gameArea = document.getElementById('game-area');
+            let html = '<div class="game-over">';
+            
+            if (success) {
+                html += '<h2>🎉 GÖREV TAMAMLANDI! 🎉</h2>';
+                html += `<p style="font-size: 1.3em; margin: 20px 0;">Tebrikler! Yangını başarıyla söndürdünüz.</p>`;
+                html += `<div style="font-size: 1.2em;">`;
+                html += `<p>👨‍🚒 Final Ekip Sağlığı: ${gameState.teamHealth}</p>`;
+                html += `<p>👥 Toplam Kurtarılan: ${gameState.rescued} kişi</p>`;
+                html += `<p>💧 Kalan Su: ${gameState.water}%</p>`;
+                html += `</div>`;
+            } else {
+                html += '<h2>💔 GÖREV BAŞARISIZ 💔</h2>';
+                html += `<p style="font-size: 1.3em; margin: 20px 0;">Ekibiniz çok yoruldu ve müdahaleye devam edemiyorsunuz.</p>`;
+                html += `<p>👥 Kurtarılan: ${gameState.rescued} kişi</p>`;
+            }
+            
+            html += '<button class="restart-btn" onclick="restartGame()">🔄 Yeniden Başla</button>';
+            html += '</div>';
+            
+            gameArea.innerHTML = html;
+        }
+
+        function restartGame() {
+            gameState.teamHealth = 100;
+            gameState.water = 100;
+            gameState.rescued = 0;
+            gameState.currentMission = 0;
+            gameState.gameOver = false;
+            updateStats();
+            showMission();
+        }
+
+        // Oyunu başlat
+        updateStats();
+        showMission();
+    </script>
+</body>
+</html>
